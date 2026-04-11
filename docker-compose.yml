@@ -1,0 +1,22 @@
+name: smartgrid
+
+services:
+  app:
+    image: ghcr.io/${GITHUB_REPOSITORY_OWNER:-local}/smartgrid-streamlit:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartgrid-streamlit
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8501}:8501"
+    environment:
+      STREAMLIT_SERVER_HEADLESS: "true"
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
